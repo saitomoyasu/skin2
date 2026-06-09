@@ -1,0 +1,1619 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skin Insight Compass｜肌分析セルフ診断</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a1410;
+      --muted: #8c7d6e;
+      --line: #e2d9cc;
+      --paper: #ffffff;
+      --base: #faf7f2;
+      --soft: #f2ebe0;
+      --gold: #b8913a;
+      --gold-light: #d4aa5a;
+      --blue: #4a6b7c;
+      --coral: #b85a50;
+      --green: #4a6b4a;
+      --violet: #6b5a7c;
+      --aqua: #3a7570;
+      --rose: #a04e64;
+      --shadow: 0 8px 32px rgba(26, 20, 16, 0.08), 0 2px 8px rgba(26, 20, 16, 0.04);
+      --shadow-sm: 0 2px 12px rgba(26, 20, 16, 0.06);
+      --radius: 2px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--base);
+      font-family: "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
+      font-weight: 300;
+      letter-spacing: 0.02em;
+      line-height: 1.75;
+    }
+
+    button { font: inherit; cursor: pointer; }
+
+    h1, h2, h3, p { overflow-wrap: anywhere; }
+
+    /* ─── Header ─────────────────────────────── */
+    .app {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 48px 0 64px;
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--gold);
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.28em;
+      font-family: "Cormorant Garamond", serif;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.4rem;
+      line-height: 1.1;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+
+    .lead {
+      max-width: 680px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.8;
+      font-weight: 300;
+    }
+
+    .badge {
+      display: grid;
+      place-items: center;
+      min-width: 100px;
+      min-height: 48px;
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.05rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ─── Layout ──────────────────────────────── */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.82fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel, .side, .result, .method {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    /* ─── Panel ───────────────────────────────── */
+    .panel {
+      min-height: 580px;
+      padding: 36px;
+    }
+
+    .progress {
+      overflow: hidden;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .progress span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      transition: width 300ms ease;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 24px 0 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-family: "Cormorant Garamond", serif;
+    }
+
+    .question {
+      margin: 0;
+      font-size: 1.38rem;
+      line-height: 1.45;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    .hint {
+      min-height: 44px;
+      margin: 10px 0 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* ─── Choices ─────────────────────────────── */
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .choice {
+      display: grid;
+      gap: 6px;
+      min-height: 110px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      color: var(--ink);
+      text-align: left;
+      transition: border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .choice:hover {
+      border-color: var(--gold);
+      background: #fdf9f3;
+    }
+
+    .choice[aria-pressed="true"] {
+      border-color: var(--gold);
+      background: #fdf9f3;
+      box-shadow: inset 3px 0 0 var(--gold);
+    }
+
+    .choice strong {
+      font-size: 0.95rem;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+    }
+
+    .choice span {
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 300;
+    }
+
+    /* ─── Nav / Buttons ───────────────────────── */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+
+    .btn {
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      padding: 10px 24px;
+      font-size: 0.82rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-family: "Cormorant Garamond", serif;
+      transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+
+    .btn:hover:not(:disabled) { opacity: 0.85; }
+    .btn:disabled { cursor: not-allowed; opacity: 0.35; }
+
+    .btn.primary {
+      background: var(--ink);
+      color: #faf7f2;
+      border-color: var(--ink);
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: #2e2520;
+      opacity: 1;
+    }
+
+    .btn.secondary {
+      border-color: var(--line);
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .btn.warning {
+      border-color: var(--line);
+      background: transparent;
+      color: var(--coral);
+    }
+
+    /* ─── Side / Chart ────────────────────────── */
+    .side {
+      position: sticky;
+      top: 16px;
+      padding: 24px;
+    }
+
+    .chart-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--base);
+    }
+
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-family: "Cormorant Garamond", serif;
+      color: var(--muted);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 0.78;
+      background: var(--base);
+    }
+
+    .axis-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .axis-row { display: grid; gap: 5px; }
+
+    .axis-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+    }
+
+    .axis-track {
+      overflow: hidden;
+      height: 2px;
+      background: var(--soft);
+    }
+
+    .axis-track span {
+      display: block;
+      height: 100%;
+      transition: width 200ms ease;
+    }
+
+    .note {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+      line-height: 1.7;
+    }
+
+    /* ─── Result ──────────────────────────────── */
+    .result {
+      display: none;
+      margin-top: 20px;
+      padding: 36px;
+    }
+
+    .result.visible { display: block; }
+
+    .result-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.78fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .kicker {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      font-family: "Cormorant Garamond", serif;
+    }
+
+    .result h2 {
+      margin: 0;
+      font-size: 1.8rem;
+      line-height: 1.2;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 400;
+    }
+
+    .result-text {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .pill-list li {
+      padding: 6px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+      font-size: 0.82rem;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    /* ─── Blocks ──────────────────────────────── */
+    .blocks {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .block {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      background: var(--base);
+    }
+
+    .block h3 {
+      margin: 0 0 12px;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-family: "Cormorant Garamond", serif;
+      color: var(--gold);
+    }
+
+    .block ul {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding-left: 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 300;
+    }
+
+    /* ─── Action Plan ─────────────────────────── */
+    .action-plan {
+      margin-top: 24px;
+      border-top: 1px solid var(--line);
+      padding-top: 24px;
+    }
+
+    .action-plan h3 {
+      margin: 0 0 14px;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-family: "Cormorant Garamond", serif;
+      color: var(--gold);
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .day {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--base);
+    }
+
+    .day strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--gold);
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-family: "Cormorant Garamond", serif;
+    }
+
+    .day span {
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 300;
+    }
+
+    .memo {
+      min-height: 160px;
+      width: 100%;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      margin-top: 14px;
+      padding: 14px 16px;
+      color: var(--muted);
+      background: var(--base);
+      line-height: 1.75;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    /* ─── Method ──────────────────────────────── */
+    .method {
+      margin-top: 20px;
+      padding: 36px;
+    }
+
+    .method h2 {
+      margin: 0 0 20px;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-family: "Cormorant Garamond", serif;
+      color: var(--gold);
+    }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .method-card {
+      border-top: 1px solid var(--line);
+      padding: 18px 0 0;
+      background: transparent;
+    }
+
+    .method-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+    }
+
+    .method-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 300;
+    }
+
+    /* ─── Recommend ──────────────────────────── */
+    .recommend {
+      display: none;
+      margin-top: 20px;
+      padding: 36px;
+    }
+
+    .recommend.visible { display: block; }
+
+    .rec-header { margin-bottom: 28px; }
+
+    .rec-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+
+    .rec-tab {
+      padding: 12px 28px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-family: "Cormorant Garamond", serif;
+      cursor: pointer;
+      transition: color 180ms ease, border-color 180ms ease;
+      margin-bottom: -1px;
+    }
+
+    .rec-tab.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    .rec-panel { display: none; }
+    .rec-panel.active { display: block; }
+
+    .rec-axis-section { margin-bottom: 32px; }
+
+    .rec-axis-title {
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-family: "Cormorant Garamond", serif;
+      color: var(--muted);
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ing-grid, .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .ing-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: var(--base);
+    }
+
+    .ing-name {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: var(--ink);
+      margin: 0 0 8px;
+      line-height: 1.3;
+    }
+
+    .ing-reason {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 300;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .prod-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: var(--paper);
+      cursor: pointer;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+      text-align: left;
+    }
+
+    .prod-card:hover {
+      border-color: var(--gold);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .prod-brand {
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-family: "Cormorant Garamond", serif;
+      color: var(--gold);
+      margin: 0 0 6px;
+    }
+
+    .prod-name {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin: 0 0 6px;
+      line-height: 1.4;
+    }
+
+    .prod-price {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .prod-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    /* ─── Engagement tracker ──────────────────── */
+    .rec-tracking {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+
+    .tracking-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .tracking-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      background: var(--base);
+      text-align: center;
+    }
+
+    .tracking-num {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 2rem;
+      font-weight: 300;
+      color: var(--ink);
+      line-height: 1;
+      margin: 0 0 6px;
+    }
+
+    .tracking-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+    }
+
+    /* ─── Media ───────────────────────────────── */
+    @media (max-width: 900px) {
+      .app { width: min(100% - 28px, 760px); }
+      .header, .layout, .result-top, .blocks, .method-grid { grid-template-columns: 1fr; }
+      .badge { width: fit-content; }
+      .side { position: static; }
+    }
+
+    @media (max-width: 560px) {
+      .app { width: min(100% - 20px, 560px); padding-top: 28px; }
+      h1 { font-size: 1.9rem; }
+      .panel, .side, .result, .method { padding: 20px; }
+      .question { font-size: 1.2rem; }
+      .choices, .timeline { grid-template-columns: 1fr; }
+      .choice { min-height: 96px; }
+      .nav { display: grid; grid-template-columns: 1fr; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <p class="eyebrow">SELF ANALYSIS PROGRAM</p>
+        <h1>Skin Insight Compass</h1>
+        <p class="lead">
+          角層解析サービスの考え方を参考に、肌感覚・生活習慣・ケア行動から7つの肌コンディションを推定します。
+          結果はGOOD/MOREと、スキンケア・栄養・生活習慣の行動プランに変換します。
+        </p>
+      </div>
+      <div class="badge" id="countBadge">0 / 14</div>
+    </header>
+
+    <section class="layout" aria-label="肌分析セルフ診断">
+      <section class="panel">
+        <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+        <div class="meta">
+          <span id="questionStep">質問 1 / 14</span>
+          <span id="questionAxis">肌感覚</span>
+        </div>
+        <h2 class="question" id="questionTitle"></h2>
+        <p class="hint" id="questionHint"></p>
+        <div class="choices" id="choices" role="group" aria-label="回答選択肢"></div>
+        <div class="nav">
+          <button class="btn secondary" type="button" id="backBtn" data-testid="back-button">戻る</button>
+          <button class="btn primary" type="button" id="nextBtn" data-testid="next-button">次へ</button>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="分析中のスコア">
+        <div class="chart-card">
+          <div class="chart-head">
+            <span>7 Condition Map</span>
+            <span id="topAxis">推定中</span>
+          </div>
+          <canvas id="radar" width="720" height="560" aria-label="7項目の推定スコア"></canvas>
+        </div>
+        <div class="axis-list" id="axisList"></div>
+        <p class="note">
+          このプログラムは質問回答によるセルフ推定です。実際の角層・タンパク質を測定するものではありません。
+        </p>
+      </aside>
+    </section>
+
+    <section class="result" id="resultSection" aria-live="polite">
+      <div class="result-top">
+        <div>
+          <p class="kicker">分析結果</p>
+          <h2 id="resultTitle"></h2>
+          <p class="result-text" id="resultLead"></p>
+          <ul class="pill-list" id="goodMoreList"></ul>
+        </div>
+        <div class="block">
+          <h3>結果の見方</h3>
+          <p class="result-text" id="reliabilityText"></p>
+        </div>
+      </div>
+
+      <div class="blocks">
+        <article class="block">
+          <h3>スキンケア</h3>
+          <ul id="skincareList"></ul>
+        </article>
+        <article class="block">
+          <h3>インナーケア</h3>
+          <ul id="innercareList"></ul>
+        </article>
+        <article class="block">
+          <h3>生活習慣</h3>
+          <ul id="lifestyleList"></ul>
+        </article>
+      </div>
+
+      <div class="action-plan">
+        <h3>7日間の優先アクション</h3>
+        <div class="timeline" id="timeline"></div>
+        <textarea class="memo" id="memo" readonly></textarea>
+        <div class="nav">
+          <button class="btn secondary" type="button" id="copyBtn" data-testid="copy-button">結果をコピー</button>
+          <button class="btn warning" type="button" id="restartBtn" data-testid="restart-button">もう一度分析</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="recommend method" id="recommendSection" aria-live="polite">
+      <div class="rec-header">
+        <p class="kicker">YOUR SKIN MATCH</p>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:1.8rem;margin:0 0 10px;">成分・商品レコメンド</h2>
+        <p class="lead" style="margin:0;">診断で優先度が高かった項目に合わせて表示しています。<br>成分と商品、どちらが役に立ちますか？</p>
+      </div>
+
+      <div class="rec-tabs">
+        <button class="rec-tab active" id="tabProduct" type="button">商品から探す</button>
+        <button class="rec-tab" id="tabIngredient" type="button">成分から探す</button>
+      </div>
+
+      <div class="rec-panel active" id="panelProduct">
+        <div id="productCards"></div>
+      </div>
+
+      <div class="rec-panel" id="panelIngredient">
+        <div id="ingredientCards"></div>
+      </div>
+
+      <div class="rec-tracking">
+        <p class="kicker" style="margin:0 0 4px;">ニーズ計測（検証用）</p>
+        <p style="font-size:0.82rem;color:var(--muted);margin:0 0 14px;font-weight:300;">どちらのタブをより見るか記録しています。</p>
+        <div class="tracking-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+          <div class="tracking-card">
+            <div class="tracking-num" id="trackIngCount">0</div>
+            <div class="tracking-label">成分タブ 表示回数</div>
+          </div>
+          <div class="tracking-card">
+            <div class="tracking-num" id="trackProdCount">0</div>
+            <div class="tracking-label">商品タブ 表示回数</div>
+          </div>
+        </div>
+        <p style="font-size:0.75rem;color:var(--muted);margin:12px 0 0;font-weight:300;">※ このデータはページ内のみに保持されます。リロードでリセットされます。</p>
+      </div>
+    </section>
+
+    <section class="method" aria-label="設計メモ">
+      <h2>この診断の設計</h2>
+      <div class="method-grid">
+        <article class="method-card">
+          <h3>測る</h3>
+          <p>肌の感じ方、ケア行動、生活要因を14問で確認し、7項目へ配点します。</p>
+        </article>
+        <article class="method-card">
+          <h3>解釈する</h3>
+          <p>高い項目をGOOD、低い項目をMOREとして、強みと優先課題に分けます。</p>
+        </article>
+        <article class="method-card">
+          <h3>優先順位</h3>
+          <p>乾燥、くすみ、毛穴などの悩みを原因候補に分解して、最初の一手を選びます。</p>
+        </article>
+        <article class="method-card">
+          <h3>行動に落とす</h3>
+          <p>スキンケア、栄養、生活習慣の3方向から、7日間の小さな行動にします。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const axes = {
+      barrier: {
+        name: "バリア維持",
+        color: "#2f6f88",
+        high: "うるおいを保つ土台が比較的安定しています。",
+        low: "乾燥・摩擦・洗いすぎの影響を受けやすい可能性があります。",
+        skincare: ["低刺激の洗顔に切り替える", "化粧水だけで終えず乳液やクリームで閉じる", "朝も保湿膜を作ってからUVケアする"],
+        inner: ["水分をこまめに取る", "良質な油を含む魚やナッツを少量取り入れる", "セラミドを意識した食品を試す"],
+        life: ["長時間の熱いシャワーを避ける", "部屋の乾燥を避ける", "タオルでこすらず押さえる"]
+      },
+      melanin: {
+        name: "メラニン調整",
+        color: "#b2843c",
+        high: "紫外線や色ムラへの対策が比較的できています。",
+        low: "シミ・色ムラ・炎症後の色残りに注意したい状態です。",
+        skincare: ["毎朝のUVケアを固定化する", "日差しが強い日は塗り直しを入れる", "摩擦が強い拭き取りを減らす"],
+        inner: ["ビタミンCを含む野菜や果物を取る", "たんぱく質不足を避ける", "糖質に偏った間食を見直す"],
+        life: ["日傘や帽子で物理的に避ける", "屋内でも窓際の紫外線を意識する", "炎症が出た箇所を触り続けない"]
+      },
+      antioxidant: {
+        name: "抗酸化サポート",
+        color: "#557b52",
+        high: "酸化ストレスへの備えが比較的できています。",
+        low: "睡眠不足、紫外線、ストレス、食生活の乱れの影響が出やすい可能性があります。",
+        skincare: ["朝は抗酸化系の美容液を検討する", "紫外線対策を毎日のベースにする", "肌荒れ時は攻めのケアを休む"],
+        inner: ["色の濃い野菜を増やす", "鮭やエビなど赤色系の食品を取り入れる", "飲酒量が多い日は水分も増やす"],
+        life: ["睡眠時間を先に確保する", "週に数回軽い運動を入れる", "ストレスが高い日はシンプルケアにする"]
+      },
+      repair: {
+        name: "修復リズム",
+        color: "#6d628e",
+        high: "肌の立て直しリズムが比較的整っています。",
+        low: "疲れ、睡眠不足、栄養不足でハリや回復感が落ちやすい可能性があります。",
+        skincare: ["夜は保湿重視のケアにする", "乾燥小ジワが気になる部位を重ね塗りする", "攻めの角質ケアを連日使わない"],
+        inner: ["毎食たんぱく質を意識する", "魚、卵、大豆製品をローテーションする", "ビタミンB群を含む食品を増やす"],
+        life: ["就寝前のスマホ時間を短くする", "入浴で体温リズムを整える", "疲れた日は肌も休ませる"]
+      },
+      stress: {
+        name: "刺激耐性",
+        color: "#c65d4f",
+        high: "外部刺激に対してゆらぎにくい傾向があります。",
+        low: "季節変化、花粉、摩擦、睡眠不足で敏感に傾きやすい可能性があります。",
+        skincare: ["香りや刺激が強いものを一時的に避ける", "新しい商品を一度に増やさない", "落とすケアをやさしくする"],
+        inner: ["胃腸に負担の少ない食事にする", "カフェインを取りすぎない", "発酵食品を少しずつ取り入れる"],
+        life: ["肌荒れ時は予定を詰めすぎない", "寝不足の日はメイクを軽くする", "マスクや襟の摩擦を見直す"]
+      },
+      dullness: {
+        name: "くすみリセット",
+        color: "#3f8581",
+        high: "肌のめぐりや生まれ変わりの印象が比較的よい状態です。",
+        low: "血色感、乾燥ぐすみ、角質由来のにごりが出やすい可能性があります。",
+        skincare: ["保湿で乾燥ぐすみを抑える", "週1回程度のやさしい角質ケアを検討する", "朝の洗顔後に血色感を整える"],
+        inner: ["鉄分やたんぱく質不足を見直す", "緑黄色野菜を増やす", "冷たい飲み物に偏りすぎない"],
+        life: ["軽いストレッチでめぐりを促す", "睡眠リズムを固定する", "冷えや長時間同じ姿勢を減らす"]
+      },
+      pore: {
+        name: "毛穴コンディション",
+        color: "#b7556f",
+        high: "毛穴まわりの炎症や詰まりが起きにくい習慣ができています。",
+        low: "皮脂、詰まり、炎症、摩擦が毛穴悩みにつながりやすい可能性があります。",
+        skincare: ["クレンジングはこすらずなじませる", "皮脂が多い部位だけケアを分ける", "保湿不足による皮脂過多を防ぐ"],
+        inner: ["脂質と糖質に偏る日を減らす", "水分と食物繊維を増やす", "夜遅い食事を軽くする"],
+        life: ["汗をかいた後は早めに落とす", "枕カバーやタオルを清潔に保つ", "毛穴を触って確認する癖を減らす"]
+      }
+    };
+
+    const questions = [
+      {
+        axis: "肌感覚",
+        title: "洗顔後、何もつけない状態で肌はどう感じますか？",
+        hint: "つっぱりやすさは、うるおいを保つ土台のサインになります。",
+        choices: [
+          { label: "すぐにつっぱる", desc: "急いで保湿したくなる", score: { barrier: -18, stress: -8 } },
+          { label: "少し乾く", desc: "時間がたつと気になる", score: { barrier: -8, repair: -5 } },
+          { label: "あまり気にならない", desc: "しばらく快適に過ごせる", score: { barrier: 10, stress: 4 } },
+          { label: "部位によって違う", desc: "頬は乾くがTゾーンは平気", score: { barrier: -7, pore: -7 } }
+        ]
+      },
+      {
+        axis: "紫外線",
+        title: "日焼け止めはどのくらい習慣化されていますか？",
+        hint: "未来の色ムラやくすみリスクを考えるうえで重要な行動です。",
+        choices: [
+          { label: "毎朝必ず使う", desc: "天気に関係なく使っている", score: { melanin: 16, antioxidant: 8 } },
+          { label: "外出する日だけ使う", desc: "家にいる日は省きがち", score: { melanin: 4 } },
+          { label: "夏や晴れの日だけ", desc: "季節でかなり変わる", score: { melanin: -10, antioxidant: -6 } },
+          { label: "ほとんど使わない", desc: "習慣になっていない", score: { melanin: -18, antioxidant: -10 } }
+        ]
+      },
+      {
+        axis: "睡眠",
+        title: "最近の睡眠は、肌に影響していると感じますか？",
+        hint: "回復感やハリ感は、修復リズムと関係しやすい項目です。",
+        choices: [
+          { label: "かなり影響している", desc: "寝不足で肌に出やすい", score: { repair: -16, stress: -10, antioxidant: -6 } },
+          { label: "少し影響している", desc: "忙しい時期は調子が落ちる", score: { repair: -8, stress: -6 } },
+          { label: "睡眠は安定している", desc: "大きく乱れにくい", score: { repair: 14, antioxidant: 6 } },
+          { label: "よくわからない", desc: "肌との関係を意識していない", score: { repair: -4 } }
+        ]
+      },
+      {
+        axis: "毛穴",
+        title: "毛穴悩みはどのタイプに近いですか？",
+        hint: "皮脂・詰まり・乾燥・炎症で、必要なケアは変わります。",
+        choices: [
+          { label: "黒ずみや詰まり", desc: "鼻やあごが気になる", score: { pore: -14, barrier: -4 } },
+          { label: "開きやテカリ", desc: "皮脂が目立ちやすい", score: { pore: -12, antioxidant: -4 } },
+          { label: "赤みや炎症", desc: "毛穴まわりが荒れやすい", score: { pore: -16, stress: -8 } },
+          { label: "あまり気にならない", desc: "大きな悩みではない", score: { pore: 14, barrier: 4 } }
+        ]
+      },
+      {
+        axis: "くすみ",
+        title: "肌の明るさや透明感について、最近の印象は？",
+        hint: "乾燥、血色、角質、紫外線など複数の要因が重なります。",
+        choices: [
+          { label: "朝からどんより見える", desc: "血色や明るさが不足して見える", score: { dullness: -16, repair: -6 } },
+          { label: "夕方にくすむ", desc: "疲れや乾燥で暗く見える", score: { dullness: -10, barrier: -6 } },
+          { label: "色ムラが気になる", desc: "シミや跡が目に入りやすい", score: { melanin: -12, antioxidant: -5 } },
+          { label: "大きく気にならない", desc: "明るさは保てている", score: { dullness: 14, melanin: 6 } }
+        ]
+      },
+      {
+        axis: "刺激",
+        title: "季節の変わり目や花粉時期に肌はゆらぎますか？",
+        hint: "刺激耐性が落ちると、いつものケアでも違和感が出やすくなります。",
+        choices: [
+          { label: "よくゆらぐ", desc: "赤み、かゆみ、ヒリつきが出やすい", score: { stress: -18, barrier: -8 } },
+          { label: "たまにゆらぐ", desc: "体調や季節で変わる", score: { stress: -8 } },
+          { label: "あまりゆらがない", desc: "季節差は小さい", score: { stress: 14, barrier: 5 } },
+          { label: "新商品で荒れやすい", desc: "合う合わないが出やすい", score: { stress: -12, repair: -4 } }
+        ]
+      },
+      {
+        axis: "食生活",
+        title: "食事で不足しやすいと感じるものは？",
+        hint: "栄養の偏りは、くすみ・修復・酸化ストレスに影響しやすい要素です。",
+        choices: [
+          { label: "野菜や果物", desc: "色の濃い食品が少ない", score: { antioxidant: -14, dullness: -6 } },
+          { label: "たんぱく質", desc: "肉、魚、卵、大豆が少ない", score: { repair: -14, dullness: -5 } },
+          { label: "水分", desc: "飲み物が少ない、または偏る", score: { barrier: -10, pore: -5 } },
+          { label: "比較的バランスはよい", desc: "偏りは少ないと思う", score: { antioxidant: 10, repair: 8, barrier: 4 } }
+        ]
+      },
+      {
+        axis: "落とすケア",
+        title: "クレンジングや洗顔で、摩擦はどのくらいありますか？",
+        hint: "落とすケアは、バリア・色ムラ・毛穴のすべてに影響しやすい工程です。",
+        choices: [
+          { label: "しっかりこすりがち", desc: "落ちた感がほしい", score: { barrier: -16, melanin: -8, pore: -6 } },
+          { label: "たまに急いで雑になる", desc: "疲れている日は短時間で済ませる", score: { barrier: -8, stress: -4 } },
+          { label: "なじませて落とす", desc: "摩擦は意識している", score: { barrier: 12, pore: 6 } },
+          { label: "洗浄力が強いものを選びがち", desc: "さっぱり感を重視する", score: { barrier: -12, pore: -4 } }
+        ]
+      },
+      {
+        axis: "肌荒れ",
+        title: "肌荒れやニキビ跡は、どのくらい残りやすいですか？",
+        hint: "炎症後の色残りは、メラニン調整と修復リズムの両方に関係します。",
+        choices: [
+          { label: "かなり残りやすい", desc: "赤みや茶色い跡が長引く", score: { melanin: -14, repair: -10, stress: -5 } },
+          { label: "たまに残る", desc: "大きく荒れた時だけ気になる", score: { melanin: -7, repair: -5 } },
+          { label: "比較的戻りやすい", desc: "跡は長引きにくい", score: { repair: 12, melanin: 8 } },
+          { label: "肌荒れ自体が少ない", desc: "大きなトラブルは少ない", score: { stress: 10, pore: 8 } }
+        ]
+      },
+      {
+        axis: "ストレス",
+        title: "忙しさやストレスが高い時、肌はどう変わりますか？",
+        hint: "外部刺激だけでなく、内側の負荷も肌コンディションに出やすい要素です。",
+        choices: [
+          { label: "赤みやヒリつきが出る", desc: "敏感に傾きやすい", score: { stress: -14, barrier: -6 } },
+          { label: "吹き出物が出る", desc: "毛穴や皮脂に出やすい", score: { pore: -12, antioxidant: -6 } },
+          { label: "くすみや疲れ顔になる", desc: "明るさが落ちやすい", score: { dullness: -12, repair: -6 } },
+          { label: "あまり肌に出ない", desc: "大きな変化は感じにくい", score: { stress: 12, antioxidant: 6 } }
+        ]
+      },
+      {
+        axis: "保湿",
+        title: "保湿ケアはどのくらい安定していますか？",
+        hint: "保湿は乾燥対策だけでなく、刺激や皮脂バランスにも関わります。",
+        choices: [
+          { label: "朝晩ほぼ固定している", desc: "季節で微調整もしている", score: { barrier: 16, stress: 6 } },
+          { label: "夜はするが朝は省く", desc: "朝は時間がない", score: { barrier: -5 } },
+          { label: "日によってかなり違う", desc: "忙しいと抜ける", score: { barrier: -12, repair: -5 } },
+          { label: "ベタつくので控えめ", desc: "軽いものだけで済ませる", score: { barrier: -8, pore: -6 } }
+        ]
+      },
+      {
+        axis: "ハリ",
+        title: "ハリや弾力について、今の気になり方は？",
+        hint: "年齢だけでなく、乾燥・睡眠・栄養不足でも印象が変わります。",
+        choices: [
+          { label: "以前より気になる", desc: "ほうれい線やたるみ感が気になる", score: { repair: -16, barrier: -6 } },
+          { label: "疲れた日に気になる", desc: "日によって差がある", score: { repair: -9, antioxidant: -4 } },
+          { label: "乾燥すると気になる", desc: "うるおいで印象が変わる", score: { barrier: -10, repair: -4 } },
+          { label: "あまり気にならない", desc: "ハリ感は保てている", score: { repair: 14, barrier: 5 } }
+        ]
+      },
+      {
+        axis: "運動・めぐり",
+        title: "からだの冷えや運動不足はありますか？",
+        hint: "めぐりの印象は、くすみや疲れ顔の見え方にも関係します。",
+        choices: [
+          { label: "かなりある", desc: "冷えやむくみを感じやすい", score: { dullness: -14, repair: -5 } },
+          { label: "座りっぱなしが多い", desc: "平日は動きが少ない", score: { dullness: -10, antioxidant: -4 } },
+          { label: "軽く動く習慣がある", desc: "散歩やストレッチをしている", score: { dullness: 12, antioxidant: 8 } },
+          { label: "運動はしているが睡眠不足", desc: "活動量はあるが休息が少ない", score: { repair: -8, antioxidant: 4 } }
+        ]
+      },
+      {
+        axis: "優先したい悩み",
+        title: "今いちばん優先して改善したい悩みは？",
+        hint: "最後に、行動プランの優先順位を調整します。",
+        choices: [
+          { label: "乾燥・ゆらぎ", desc: "うるおいと安定感がほしい", score: { barrier: -10, stress: -8 } },
+          { label: "シミ・くすみ", desc: "透明感や色ムラが気になる", score: { melanin: -10, dullness: -8 } },
+          { label: "毛穴・肌荒れ", desc: "詰まりや炎症感が気になる", score: { pore: -12, stress: -5 } },
+          { label: "ハリ・疲れ感", desc: "回復感や若々しさがほしい", score: { repair: -10, antioxidant: -6 } }
+        ]
+      }
+    ];
+
+    // ─── Recommendation data ──────────────────────────────────────────
+    const recommendations = {
+      barrier: {
+        ingredients: [
+          { name: "セラミド（NP / AP / EOP）", reason: "角層のすき間を埋めて水分蒸発を防ぐ。乾燥・ゆらぎ肌の土台として最優先の成分。" },
+          { name: "スクワラン", reason: "皮脂に近い構造で刺激が少ない。保湿膜をやわらかく補強し、閉塞感が出にくい。" },
+          { name: "ヒアルロン酸 Na", reason: "自重の約6000倍の水分保持力。角層内で水分をつなぎとめる。" }
+        ],
+        products: [
+          { brand: "キュレル（花王）", name: "潤浸保湿フェイスクリーム", price: "¥1,980", tag: "セラミド機能成分" },
+          { brand: "HABA", name: "スクワランオイル 30mL", price: "¥2,970", tag: "スクワラン100%" },
+          { brand: "ORBIS", name: "アクアフォース モイスチャライザー", price: "¥2,200", tag: "高保湿・低刺激" }
+        ]
+      },
+      melanin: {
+        ingredients: [
+          { name: "ビタミンC誘導体（リン酸アスコルビルMg）", reason: "メラニン生成を抑えシミを薄くするアプローチ。安定性が高く刺激が少ない。" },
+          { name: "ナイアシンアミド", reason: "メラニン転送を抑制し色ムラに対応。毛穴・皮脂コントロールも同時に期待できる。" },
+          { name: "アルブチン（医薬部外品）", reason: "チロシナーゼ阻害でメラニン生成を穏やかに抑える。" }
+        ],
+        products: [
+          { brand: "資生堂", name: "HAKU メラノフォーカスEV（医薬部外品）", price: "¥10,780", tag: "ビタミンC誘導体・アルブチン" },
+          { brand: "SK-II", name: "フェイシャルトリートメントエッセンス 160mL", price: "¥25,300", tag: "ピテラ™ 配合" },
+          { brand: "オルビス", name: "ブライトニングセラム（医薬部外品）", price: "¥3,300", tag: "美白美容液" }
+        ]
+      },
+      antioxidant: {
+        ingredients: [
+          { name: "ビタミンE（トコフェロール）", reason: "フリーラジカルを中和し酸化ダメージを軽減。ビタミンCと組み合わせると効果的。" },
+          { name: "コエンザイムQ10（ユビキノン）", reason: "細胞レベルの抗酸化をサポート。肌のくすみ・疲れ感にアプローチ。" },
+          { name: "フェルラ酸", reason: "紫外線・酸化ストレスへの抵抗力を高める植物由来成分。" }
+        ],
+        products: [
+          { brand: "オバジ（ロート製薬）", name: "C25セラム ネオ（医薬部外品）", price: "¥8,800", tag: "純粋ビタミンC25%" },
+          { brand: "ポーラ", name: "B.A セラム N", price: "¥27,500", tag: "抗酸化・ハリ特化" },
+          { brand: "ドクターシーラボ", name: "VC100エッセンスローションEX", price: "¥3,850", tag: "ビタミンC誘導体" }
+        ]
+      },
+      repair: {
+        ingredients: [
+          { name: "レチノール", reason: "ターンオーバーを促進しハリ・弾力をサポート。使い始めは低濃度から。" },
+          { name: "ペプチド（アセチルヘキサペプチド-3等）", reason: "コラーゲン産生をサポートし肌の回復力を補う。" },
+          { name: "ナイアシンアミド", reason: "肌のバリア修復とコラーゲン生成の両面に対応する万能成分。" }
+        ],
+        products: [
+          { brand: "ポーラ", name: "B.A ローション N", price: "¥16,500", tag: "修復・ハリ特化" },
+          { brand: "エスティ ローダー", name: "アドバンス ナイト リペア SR コンセントレート II", price: "¥14,300", tag: "夜間修復美容液" },
+          { brand: "ONE BY KOSÉ", name: "セラム ヴェール（医薬部外品）", price: "¥5,500", tag: "ハリ・弾力" }
+        ]
+      },
+      stress: {
+        ingredients: [
+          { name: "アラントイン", reason: "肌荒れを防ぎ、刺激を受けた肌を落ち着かせる。敏感肌処方の定番。" },
+          { name: "パンテノール（プロビタミンB5）", reason: "保湿と皮膚修復を穏やかにサポート。刺激が少なく初心者にも使いやすい。" },
+          { name: "β-グルカン", reason: "免疫調整で肌の反応性を穏やかに整える植物由来の保湿成分。" }
+        ],
+        products: [
+          { brand: "アベンヌ（Pierre Fabre）", name: "トリクザン クリーム", price: "¥3,080", tag: "敏感肌特化" },
+          { brand: "ラ ロッシュ ポゼ", name: "トレリアン ユー セラム 40mL", price: "¥5,500", tag: "ゆらぎ肌向け" },
+          { brand: "ミノン（第一三共ヘルスケア）", name: "アミノモイスト モイストチャージミルク", price: "¥1,760", tag: "アミノ酸・低刺激" }
+        ]
+      },
+      dullness: {
+        ingredients: [
+          { name: "AHA（グリコール酸・乳酸）", reason: "古い角質をゆるめ透明感とめぐりを改善。週1-2回から試すのが◎。" },
+          { name: "ビタミンC誘導体", reason: "くすみ・酸化ダメージを軽減し明るさをサポート。継続使用で効果が出やすい。" },
+          { name: "トラネキサム酸（医薬部外品）", reason: "炎症由来のくすみにアプローチ。色ムラとくすみの両方に対応。" }
+        ],
+        products: [
+          { brand: "コスメデコルテ", name: "ホワイトロジスト ブライト コンセントレート（医薬部外品）", price: "¥11,000", tag: "透明感・くすみケア" },
+          { brand: "資生堂", name: "ELIXIR ブライトニング ローション T（医薬部外品）", price: "¥3,080", tag: "美白化粧水" },
+          { brand: "無印良品", name: "導入化粧液 400mL", price: "¥1,290", tag: "角質ケア入門" }
+        ]
+      },
+      pore: {
+        ingredients: [
+          { name: "サリチル酸（BHA）", reason: "油溶性で毛穴の詰まりを内側から溶かして皮脂をコントロール。" },
+          { name: "ナイアシンアミド", reason: "皮脂分泌の抑制と毛穴目立ちを穏やかに改善。ニキビ跡にも対応。" },
+          { name: "カオリン", reason: "過剰な皮脂を吸着しテカリと毛穴を整えるクレイ系成分。" }
+        ],
+        products: [
+          { brand: "COSRX", name: "BHA ブラックヘッドパワーリキッド 100mL", price: "¥2,860", tag: "BHA毛穴ケア" },
+          { brand: "ポーラ", name: "ホワイティシモ クリアエッセンス（医薬部外品）", price: "¥6,600", tag: "毛穴・くすみW対応" },
+          { brand: "石澤研究所", name: "毛穴撫子 お米のクレイパック", price: "¥1,100", tag: "週1毛穴クレイ" }
+        ]
+      }
+    };
+
+    const patterns = [
+      {
+        id: "barrier",
+        title: "バリア立て直し優先タイプ",
+        when: ["barrier", "stress"],
+        lead: "乾燥・刺激・摩擦の影響が出やすい可能性があります。まずは落とすケアと保湿膜を整えると、他の悩みも扱いやすくなります。"
+      },
+      {
+        id: "tone",
+        title: "透明感リズム調整タイプ",
+        when: ["melanin", "dullness"],
+        lead: "色ムラ、くすみ、紫外線、めぐりの影響が重なりやすい傾向です。UVケアと保湿、食事の抗酸化サポートをセットで考えると効率的です。"
+      },
+      {
+        id: "repair",
+        title: "回復リズム強化タイプ",
+        when: ["repair", "antioxidant"],
+        lead: "睡眠、栄養、ストレスの影響で、ハリや回復感が落ちやすい可能性があります。夜のケアと休息設計を優先すると変化を見やすくなります。"
+      },
+      {
+        id: "pore",
+        title: "毛穴コンディション整えタイプ",
+        when: ["pore", "barrier"],
+        lead: "皮脂・詰まり・炎症・保湿不足が毛穴悩みに関わりやすい傾向です。強く落とすより、部位別に整える発想が向いています。"
+      }
+    ];
+
+    const state = {
+      current: 0,
+      answers: Array(questions.length).fill(null)
+    };
+
+    const el = {
+      countBadge: document.getElementById("countBadge"),
+      progressBar: document.getElementById("progressBar"),
+      questionStep: document.getElementById("questionStep"),
+      questionAxis: document.getElementById("questionAxis"),
+      questionTitle: document.getElementById("questionTitle"),
+      questionHint: document.getElementById("questionHint"),
+      choices: document.getElementById("choices"),
+      backBtn: document.getElementById("backBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      axisList: document.getElementById("axisList"),
+      topAxis: document.getElementById("topAxis"),
+      radar: document.getElementById("radar"),
+      resultSection: document.getElementById("resultSection"),
+      resultTitle: document.getElementById("resultTitle"),
+      resultLead: document.getElementById("resultLead"),
+      goodMoreList: document.getElementById("goodMoreList"),
+      reliabilityText: document.getElementById("reliabilityText"),
+      skincareList: document.getElementById("skincareList"),
+      innercareList: document.getElementById("innercareList"),
+      lifestyleList: document.getElementById("lifestyleList"),
+      timeline: document.getElementById("timeline"),
+      memo: document.getElementById("memo"),
+      copyBtn: document.getElementById("copyBtn"),
+      restartBtn: document.getElementById("restartBtn"),
+      recommendSection: document.getElementById("recommendSection"),
+      tabIngredient: document.getElementById("tabIngredient"),
+      tabProduct: document.getElementById("tabProduct"),
+      panelIngredient: document.getElementById("panelIngredient"),
+      panelProduct: document.getElementById("panelProduct"),
+      ingredientCards: document.getElementById("ingredientCards"),
+      productCards: document.getElementById("productCards"),
+      trackIngCount: document.getElementById("trackIngCount"),
+      trackProdCount: document.getElementById("trackProdCount")
+    };
+
+    // ─── Engagement tracking ──────────────────────────────────────────
+    const tracking = { ingViews: 0, prodViews: 0 };
+
+    function updateTracking() {
+      el.trackIngCount.textContent = tracking.ingViews;
+      el.trackProdCount.textContent = tracking.prodViews;
+    }
+
+    el.tabProduct.addEventListener("click", () => {
+      el.tabProduct.classList.add("active");
+      el.tabIngredient.classList.remove("active");
+      el.panelProduct.classList.add("active");
+      el.panelIngredient.classList.remove("active");
+      tracking.prodViews++;
+      updateTracking();
+    });
+
+    el.tabIngredient.addEventListener("click", () => {
+      el.tabIngredient.classList.add("active");
+      el.tabProduct.classList.remove("active");
+      el.panelIngredient.classList.add("active");
+      el.panelProduct.classList.remove("active");
+      tracking.ingViews++;
+      updateTracking();
+    });
+
+    function answeredCount() {
+      return state.answers.filter(Boolean).length;
+    }
+
+    function baseScores() {
+      return Object.fromEntries(Object.keys(axes).map((key) => [key, 70]));
+    }
+
+    function scores() {
+      const values = baseScores();
+      state.answers.forEach((answer) => {
+        if (!answer) return;
+        Object.entries(answer.score).forEach(([axis, point]) => {
+          values[axis] += point;
+        });
+      });
+      Object.keys(values).forEach((key) => {
+        values[key] = Math.max(0, Math.min(100, values[key]));
+      });
+      return values;
+    }
+
+    function rankedScores() {
+      const values = scores();
+      return Object.entries(values).sort((a, b) => b[1] - a[1]);
+    }
+
+    function renderQuestion() {
+      const q = questions[state.current];
+      const selected = state.answers[state.current];
+      const progress = (answeredCount() / questions.length) * 100;
+
+      el.countBadge.textContent = `${answeredCount()} / ${questions.length}`;
+      el.progressBar.style.width = `${progress}%`;
+      el.questionStep.textContent = `質問 ${state.current + 1} / ${questions.length}`;
+      el.questionAxis.textContent = q.axis;
+      el.questionTitle.textContent = q.title;
+      el.questionHint.textContent = q.hint;
+      el.backBtn.disabled = state.current === 0;
+      el.nextBtn.disabled = !selected;
+      el.nextBtn.textContent = state.current === questions.length - 1 ? "結果を見る" : "次へ";
+
+      el.choices.innerHTML = "";
+      q.choices.forEach((choice, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice";
+        button.dataset.testid = `choice-${state.current}-${index}`;
+        button.setAttribute("aria-pressed", selected && selected.index === index ? "true" : "false");
+        button.innerHTML = `<strong>${choice.label}</strong><span>${choice.desc}</span>`;
+        button.addEventListener("click", () => {
+          state.answers[state.current] = { index, score: choice.score, label: choice.label };
+          renderQuestion();
+          renderScores();
+        });
+        el.choices.appendChild(button);
+      });
+
+      renderScores();
+    }
+
+    function renderScores() {
+      const values = scores();
+      const ordered = rankedScores();
+      el.topAxis.textContent = ordered[0][1] === 70 && answeredCount() === 0
+        ? "推定中"
+        : axes[ordered[0][0]].name;
+
+      el.axisList.innerHTML = "";
+      Object.entries(axes).forEach(([key, axis]) => {
+        const row = document.createElement("div");
+        row.className = "axis-row";
+        row.innerHTML = `
+          <div class="axis-label"><span>${axis.name}</span><span>${values[key]}</span></div>
+          <div class="axis-track"><span style="width:${values[key]}%;background:${axis.color};"></span></div>
+        `;
+        el.axisList.appendChild(row);
+      });
+
+      drawRadar(values);
+    }
+
+    function drawRadar(values) {
+      const canvas = el.radar;
+      const ctx = canvas.getContext("2d");
+      const keys = Object.keys(axes);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2 + 8;
+      const radius = 185;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#faf7f2";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#e2d9cc";
+      ctx.lineWidth = 1;
+      for (let ring = 1; ring <= 4; ring += 1) {
+        ctx.beginPath();
+        keys.forEach((key, i) => {
+          const angle = -Math.PI / 2 + (Math.PI * 2 * i) / keys.length;
+          const r = (radius * ring) / 4;
+          const x = cx + Math.cos(angle) * r;
+          const y = cy + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      keys.forEach((key, i) => {
+        const angle = -Math.PI / 2 + (Math.PI * 2 * i) / keys.length;
+        const x = cx + Math.cos(angle) * radius;
+        const y = cy + Math.sin(angle) * radius;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      });
+
+      ctx.beginPath();
+      keys.forEach((key, i) => {
+        const angle = -Math.PI / 2 + (Math.PI * 2 * i) / keys.length;
+        const r = (radius * values[key]) / 100;
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = "rgba(184, 145, 58, 0.15)";
+      ctx.fill();
+      ctx.strokeStyle = "#b8913a";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      keys.forEach((key, i) => {
+        const angle = -Math.PI / 2 + (Math.PI * 2 * i) / keys.length;
+        const labelR = radius + 34;
+        const x = cx + Math.cos(angle) * labelR;
+        const y = cy + Math.sin(angle) * labelR;
+        ctx.fillStyle = axes[key].color;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(angle) * ((radius * values[key]) / 100), cy + Math.sin(angle) * ((radius * values[key]) / 100), 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1a1410";
+        ctx.font = "300 14px 'Noto Sans JP', system-ui, sans-serif";
+        ctx.textAlign = x < cx - 20 ? "right" : x > cx + 20 ? "left" : "center";
+        ctx.fillText(axes[key].name, x, y);
+      });
+    }
+
+    function pickPattern(lowKeys) {
+      return patterns.find((pattern) => pattern.when.every((key) => lowKeys.includes(key))) ||
+        patterns.find((pattern) => pattern.when.some((key) => lowKeys.includes(key))) ||
+        patterns[0];
+    }
+
+    function uniqueItems(groups, key) {
+      const items = [];
+      groups.forEach((axisKey) => {
+        axes[axisKey][key].forEach((item) => {
+          if (!items.includes(item)) items.push(item);
+        });
+      });
+      return items.slice(0, 5);
+    }
+
+    function fillList(target, items) {
+      target.innerHTML = "";
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        target.appendChild(li);
+      });
+    }
+
+    function showResult() {
+      const ordered = rankedScores();
+      const good = ordered.slice(0, 2).map(([key]) => key);
+      const more = ordered.slice(-2).map(([key]) => key).reverse();
+      const pattern = pickPattern(more);
+      const lowScore = ordered[ordered.length - 1][1];
+      const gap = ordered[0][1] - lowScore;
+      const actionAxes = [...more, ...good].filter((key, index, arr) => arr.indexOf(key) === index);
+
+      el.resultTitle.textContent = pattern.title;
+      el.resultLead.textContent = pattern.lead;
+
+      el.goodMoreList.innerHTML = "";
+      good.forEach((key) => {
+        const li = document.createElement("li");
+        li.textContent = `GOOD: ${axes[key].name}`;
+        el.goodMoreList.appendChild(li);
+      });
+      more.forEach((key) => {
+        const li = document.createElement("li");
+        li.textContent = `MORE: ${axes[key].name}`;
+        el.goodMoreList.appendChild(li);
+      });
+
+      el.reliabilityText.textContent = gap >= 24
+        ? "スコア差が大きく、優先課題が比較的はっきり出ています。まずはMOREの低い項目から1週間だけ集中して見直してください。"
+        : "スコア差は小さめです。複数要因が重なっている可能性があるため、1つの悩みに決めつけず、保湿・睡眠・UV・摩擦の基本を同時に整える読み方が向いています。";
+
+      fillList(el.skincareList, uniqueItems(actionAxes, "skincare"));
+      fillList(el.innercareList, uniqueItems(actionAxes, "inner"));
+      fillList(el.lifestyleList, uniqueItems(actionAxes, "life"));
+
+      const timelineItems = [
+        ["Day 1", `${axes[more[0]].name}を優先。今日使うケアを1つ減らし、摩擦を減らす。`],
+        ["Day 2", "朝のUVと保湿を固定化。外出しない日も同じ手順にする。"],
+        ["Day 3", `${axes[more[1]].name}に関わる食事を1品追加する。`],
+        ["Day 4-7", "肌の反応を見ながら、増やすケアではなく続けるケアを決める。"]
+      ];
+      el.timeline.innerHTML = "";
+      timelineItems.forEach(([day, text]) => {
+        const card = document.createElement("div");
+        card.className = "day";
+        card.innerHTML = `<strong>${day}</strong><span>${text}</span>`;
+        el.timeline.appendChild(card);
+      });
+
+      const scoreText = ordered.map(([key, value]) => `${axes[key].name}: ${value}`).join(" / ");
+      el.memo.value = [
+        `分析結果: ${pattern.title}`,
+        `GOOD: ${good.map((key) => axes[key].name).join("、")}`,
+        `MORE: ${more.map((key) => axes[key].name).join("、")}`,
+        "",
+        `スキンケア: ${uniqueItems(actionAxes, "skincare").join("、")}`,
+        `インナーケア: ${uniqueItems(actionAxes, "inner").join("、")}`,
+        `生活習慣: ${uniqueItems(actionAxes, "life").join("、")}`,
+        "",
+        `スコア: ${scoreText}`,
+        "注意: 質問回答によるセルフ推定であり、疾病診断や実測値ではありません。"
+      ].join("\n");
+
+      el.resultSection.classList.add("visible");
+
+      // ─── Build recommendations ─────────────────────────────────────
+      const recAxes = [...more, ...good].slice(0, 3); // top priority axes
+
+      // Ingredients panel
+      el.ingredientCards.innerHTML = "";
+      recAxes.forEach(axisKey => {
+        const rec = recommendations[axisKey];
+        if (!rec) return;
+        const section = document.createElement("div");
+        section.className = "rec-axis-section";
+        section.innerHTML = `<p class="rec-axis-title">${axes[axisKey].name}</p>
+          <div class="ing-grid">
+            ${rec.ingredients.map(ing => `
+              <div class="ing-card">
+                <p class="ing-name">${ing.name}</p>
+                <p class="ing-reason">${ing.reason}</p>
+              </div>`).join("")}
+          </div>`;
+        el.ingredientCards.appendChild(section);
+      });
+
+      // Products panel
+      el.productCards.innerHTML = "";
+      recAxes.forEach(axisKey => {
+        const rec = recommendations[axisKey];
+        if (!rec) return;
+        const section = document.createElement("div");
+        section.className = "rec-axis-section";
+        section.innerHTML = `<p class="rec-axis-title">${axes[axisKey].name}</p>
+          <div class="prod-grid">
+            ${rec.products.map(prod => `
+              <button class="prod-card" type="button" data-axis="${axisKey}" data-product="${prod.name}">
+                <p class="prod-brand">${prod.brand}</p>
+                <p class="prod-name">${prod.name}</p>
+                <p class="prod-price">${prod.price}</p>
+                <span class="prod-tag">${prod.tag}</span>
+              </button>`).join("")}
+          </div>`;
+        el.productCards.appendChild(section);
+      });
+
+      // Product card → Google search
+      el.productCards.querySelectorAll(".prod-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const query = encodeURIComponent(card.dataset.product);
+          window.open(`https://www.google.com/search?q=${query}`, "_blank", "noopener");
+        });
+      });
+
+      el.recommendSection.classList.add("visible");
+      el.resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    el.backBtn.addEventListener("click", () => {
+      if (state.current === 0) return;
+      state.current -= 1;
+      renderQuestion();
+    });
+
+    el.nextBtn.addEventListener("click", () => {
+      if (!state.answers[state.current]) return;
+      if (state.current === questions.length - 1) {
+        showResult();
+        return;
+      }
+      state.current += 1;
+      renderQuestion();
+    });
+
+    el.restartBtn.addEventListener("click", () => {
+      state.current = 0;
+      state.answers = Array(questions.length).fill(null);
+      el.resultSection.classList.remove("visible");
+      el.recommendSection.classList.remove("visible");
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    el.copyBtn.addEventListener("click", async () => {
+      el.memo.select();
+      try {
+        await navigator.clipboard.writeText(el.memo.value);
+      } catch (error) {
+        document.execCommand("copy");
+      }
+      el.copyBtn.textContent = "コピーしました";
+      window.setTimeout(() => {
+        el.copyBtn.textContent = "結果をコピー";
+      }, 1500);
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
